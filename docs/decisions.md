@@ -254,3 +254,21 @@ A choice there applies here too, if this list does not replace it.
   and came back inside one line. With black side bars, the subtitles did not
   flicker.
 
+
+## 2026-11-05: Lite mode
+
+- Lite mode comes from Android 1.7.0. The setting is Auto, On, or Off, and
+  the backup keeps it under the same key, `liteMode`.
+- Auto turns Lite mode on for a device with less than 2.5 GB of memory. Of
+  the devices that run iOS 16, this is the iPhone 8 and the iPad of the 5th
+  and 6th generation, with 2 GB. A device with 3 GB, such as the iPhone X,
+  keeps Lite mode off. The viewer can turn it on.
+- In Lite mode, the home banner does not change by itself, and a swipe still
+  changes it. The banner image is at most 960 pixels wide, and a poster is at
+  most 480 pixels high.
+- In Lite mode, the ambient side bars are black. The setting keeps the choice
+  of the viewer, so the blur comes back when Lite mode goes off.
+- Reason: a large image and the reads of the screen for the ambient fill use
+  memory and power that an old device does not have.
+- Settings shows the version of iOS, the memory, the cores, and the model of
+  the device, so that the viewer sees why Auto chose on or off.
