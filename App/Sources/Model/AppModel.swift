@@ -60,6 +60,9 @@ final class AppModel: ObservableObject {
         if live.loaded && !live.loading && !live.failures.isEmpty { reloadLive() }
     }
 
+    /// True when Lite mode is on, by the setting or by Auto on a weak device. See `DeviceInfo`.
+    var lite: Bool { DeviceInfo.lite(settings) }
+
     var currentProfile: Profile? {
         profiles.profiles.first { $0.id == profiles.last } ?? profiles.profiles.first
     }
