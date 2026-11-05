@@ -30,6 +30,7 @@ public struct ViewerSettings: Hashable, Sendable {
     public var rowOrder: [String] = []
     /// The keys of the home rows that the viewer turned off.
     public var hiddenRows: Set<String> = []
+    public var liteMode = LiteMode.auto
 
     public init() {}
 }
@@ -38,7 +39,7 @@ extension ViewerSettings: Codable {
     enum CodingKeys: String, CodingKey {
         case subtitlesOn, subtitleLanguage, audioLanguage, subtitleSize, subtitleColor, subtitleBackground, subtitleFont
         case subtitleEdge, sideBars, videoFilter, autoplayNext, autoSkipIntro, matchFrameRate, confirmChannel, showTorrents
-        case directFirst, torrentUpload, vpnNotice, audioDelayMs, searchHistory, rowOrder, hiddenRows
+        case directFirst, torrentUpload, vpnNotice, audioDelayMs, searchHistory, rowOrder, hiddenRows, liteMode
     }
 
     /// A missing key, or a null, takes its default. A choice that a newer version removed,
@@ -75,6 +76,7 @@ extension ViewerSettings: Codable {
         searchHistory = try value(.searchHistory, d.searchHistory)
         rowOrder = try value(.rowOrder, d.rowOrder)
         hiddenRows = try value(.hiddenRows, d.hiddenRows)
+        liteMode = try choice(.liteMode, d.liteMode)
     }
 
     /// Each key is written, as the Android app does. A set goes in order, so the same settings give the same text.
@@ -102,6 +104,7 @@ extension ViewerSettings: Codable {
         try c.encode(searchHistory, forKey: .searchHistory)
         try c.encode(rowOrder, forKey: .rowOrder)
         try c.encode(hiddenRows.sorted(), forKey: .hiddenRows)
+        try c.encode(liteMode, forKey: .liteMode)
     }
 }
 

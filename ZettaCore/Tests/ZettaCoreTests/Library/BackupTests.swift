@@ -200,8 +200,9 @@ struct BackupTests {
             "subtitlesOn", "subtitleLanguage", "audioLanguage", "subtitleSize", "subtitleColor", "subtitleBackground",
             "subtitleFont", "subtitleEdge", "sideBars", "videoFilter", "autoplayNext", "autoSkipIntro", "matchFrameRate",
             "confirmChannel", "showTorrents", "directFirst", "torrentUpload", "vpnNotice", "audioDelayMs", "searchHistory",
-            "rowOrder", "hiddenRows",
+            "rowOrder", "hiddenRows", "liteMode",
         ])
+        #expect(settings["liteMode"] == .string("Auto"))
         #expect(settings["subtitleColor"] == .string("Gray"))
         #expect(settings["videoFilter"] == .string("BlackWhite"))
         #expect(settings["subtitleSize"] == .string("Normal"))
