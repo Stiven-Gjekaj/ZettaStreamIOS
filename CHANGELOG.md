@@ -12,6 +12,13 @@ major number. See "Version numbers" in the decisions.
 A tag such as `v0.1.0` builds the unsigned IPA and attaches it to a release on
 GitHub as `ZettaStream.ipa`.
 
+## 1.1.0 (2026-11-05)
+
+- Adds Lite mode for an older iPhone or iPad, as in the Android app. Auto
+  turns it on for a device with little memory. Lite mode keeps the home
+  banner still, decodes the images small, and makes the ambient side bars
+  black. Settings shows the facts of the device.
+
 ## 1.0.1 (2026-10-22)
 
 - Fixes the subtitles that flickered with the ambient side bars. The fill of
