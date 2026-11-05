@@ -54,10 +54,12 @@ struct HomeHero: View {
             .frame(height: height)
             .contentShape(Rectangle())
             .gesture(swipe)
-            .animation(.easeInOut(duration: 0.4), value: index)
+            .animation(app.lite ? nil : .easeInOut(duration: 0.4), value: index)
             .onChange(of: items.map(\.homeKey)) { _ in index = 0 }
-            .task(id: items.count) {
-                guard items.count > 1 else { return }
+            // In Lite mode the banner stays on one title, because each change loads a large image.
+            // A swipe still changes it.
+            .task(id: "\(items.count)|\(app.lite)") {
+                guard items.count > 1, !app.lite else { return }
                 while !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: Self.slideTime)
                     if Task.isCancelled { return }
@@ -69,7 +71,11 @@ struct HomeHero: View {
 
     private func art(_ meta: MetaPreview) -> some View {
         Group {
-            if let address = meta.background ?? meta.poster, let url = URL(string: address) {
+            if let address = meta.background ?? meta.poster, let url = URL(string: address), app.lite {
+                // In Lite mode the image is at most 960 pixels wide. Under the gradients, the difference is hard to see.
+                ScaledImage(url: url, maxPixels: Lite.coverPixels) { _ in onCoverLoaded() }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            } else if let address = meta.background ?? meta.poster, let url = URL(string: address) {
                 AsyncImage(url: url) { phase in
                     switch phase {
                     case .success(let image):
