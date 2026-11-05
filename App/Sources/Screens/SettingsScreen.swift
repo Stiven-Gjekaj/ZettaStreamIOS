@@ -24,6 +24,9 @@ struct SettingsScreen: View {
                 viewing
                 torrents
                 SettingsSection(title: "App")
+                SettingsRow(title: "Lite mode", detail: liteText) {
+                    app.updateSettings { $0.liteMode = SettingsStore.next(LiteMode.allCases, $0.liteMode) }
+                }
                 backup
                 SettingsRow(title: "Clear the watch history", detail: "Removes the progress of each video. The watchlist stays.") {
                     confirmClear = true
@@ -202,6 +205,11 @@ struct SettingsScreen: View {
         SettingsChoiceRow(title: title, detail: detail, options: T.allCases, current: viewer[keyPath: key], label: label) { value in
             app.updateSettings { $0[keyPath: key] = value }
         }
+    }
+
+    private var liteText: String {
+        "\(viewer.liteMode.label), now \(app.lite ? "on" : "off"). A still banner, smaller images, and black side bars, "
+            + "for an older iPhone or iPad. Auto turns it on for a device with little memory. This device: \(DeviceInfo.summary)."
     }
 
     private func filterText(_ filter: VideoFilter) -> String {
