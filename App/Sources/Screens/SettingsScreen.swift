@@ -84,7 +84,8 @@ struct SettingsScreen: View {
         choice("Subtitle text color", viewer.subtitleColor.label, \.subtitleColor, \.label)
         choice("Subtitle background", "\(viewer.subtitleBackground.label). A box behind the text.", \.subtitleBackground, \.label)
         choice("Subtitle font", viewer.subtitleFont.label, \.subtitleFont, \.label)
-        choice("Side bars", "\(viewer.sideBars.label). For a video of another shape, such as an old 4:3 anime.", \.sideBars, \.label)
+        choice("Side bars", "\(PlayerOptionsSheet.sideBarsLabel(viewer.sideBars, viewer)). For a video of another shape, such as an old 4:3 anime.",
+               \.sideBars, { PlayerOptionsSheet.sideBarsLabel($0, viewer) })
         choice("Subtitle edge", "\(viewer.subtitleEdge.label). An edge keeps text readable with no background.", \.subtitleEdge, \.label)
         choice("Video filter", filterText(viewer.videoFilter), \.videoFilter, filterText)
         SettingsChoiceRow(

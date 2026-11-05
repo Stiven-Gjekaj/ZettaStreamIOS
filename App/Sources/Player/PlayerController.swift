@@ -940,7 +940,7 @@ final class PlayerController: ObservableObject {
         let old = settings
         settings = value
         if value.videoFilter != old.videoFilter { applyFilter() }
-        if value.sideBars != old.sideBars { applyAspect() }
+        if Self.sideBars(value) != Self.sideBars(old) { applyAspect() }
         if value.audioDelayMs != old.audioDelayMs { player?.currentAudioPlaybackDelay = value.audioDelayMs * 1000 }
         let look = VLCOptions.subtitles(value)
         guard look != lookOptions else { return }
@@ -970,10 +970,17 @@ final class PlayerController: ObservableObject {
         filter.isEnabled = true
     }
 
+    /// The side bars that the player uses: the choice of the viewer, but black for the ambient blur in Lite mode.
+    var sideBars: SideBars { Self.sideBars(settings) }
+
+    private static func sideBars(_ settings: ViewerSettings) -> SideBars {
+        Lite.sideBars(settings.sideBars, lite: DeviceInfo.lite(settings))
+    }
+
     /// Stretch gives the picture the shape of the screen. The other choices keep the shape of the video.
     private func applyAspect() {
         guard let player else { return }
-        if settings.sideBars == .stretch, viewSize.width > 0, viewSize.height > 0 {
+        if sideBars == .stretch, viewSize.width > 0, viewSize.height > 0 {
             player.videoAspectRatio = "\(Int(viewSize.width.rounded())):\(Int(viewSize.height.rounded()))"
         } else {
             player.videoAspectRatio = nil
@@ -1003,7 +1010,7 @@ final class PlayerController: ObservableObject {
            track.sourceAspectRatio > 0, track.sourceAspectRatioDenominator > 0 {
             ratio = Float(track.sourceAspectRatio) / Float(track.sourceAspectRatioDenominator)
         }
-        ambientNeeded = settings.sideBars == .ambient
+        ambientNeeded = sideBars == .ambient
             && Ambient.needed(videoWidth: Int(size.width), videoHeight: Int(size.height), pixelRatio: ratio,
                               screenWidth: Int(viewSize.width), screenHeight: Int(viewSize.height))
         let shape = size.width * CGFloat(ratio) / size.height

@@ -24,7 +24,7 @@ struct PlayerScreen: View {
                 .accessibilityHidden(true)
             PlayerVideoView(surface: controller.surface)
                 .ignoresSafeArea()
-            if controller.settings.sideBars == .ambient {
+            if controller.sideBars == .ambient {
                 AmbientFillView(image: controller.ambient, picture: controller.videoRect)
                     .ignoresSafeArea()
             }

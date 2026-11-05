@@ -59,7 +59,7 @@ struct PlayerOptionsSheet: View {
         choiceRow("Filter", VideoFilter.allCases, settings.videoFilter, { $0.label + ($0.colour ? " (more power)" : "") }) { value in
             controller.updateSettings { $0.videoFilter = value }
         }
-        choiceRow("Side bars", SideBars.allCases, settings.sideBars, \.label) { value in
+        choiceRow("Side bars", SideBars.allCases, settings.sideBars, { Self.sideBarsLabel($0, settings) }) { value in
             controller.updateSettings { $0.sideBars = value }
         }
         if controller.isLive {
@@ -150,5 +150,12 @@ private struct MenuValue: View {
             Text(text).lineLimit(1)
             Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold))
         }
+    }
+}
+
+extension PlayerOptionsSheet {
+    /// The name of a side bar choice. Lite mode shows the ambient blur as black.
+    static func sideBarsLabel(_ value: SideBars, _ settings: ViewerSettings) -> String {
+        value == .ambient && DeviceInfo.lite(settings) ? value.label + " (black in Lite mode)" : value.label
     }
 }
