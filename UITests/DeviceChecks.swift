@@ -121,8 +121,18 @@ final class DeviceChecks: XCTestCase {
         app.buttons["Done"].tap()
 
         // A key of the keyboard reaches the player: the number 5 goes to the middle of the video.
+        // The test reads the time slider. The message of the key shows for 2.5 seconds only, and
+        // on a slow machine one query can take longer than that.
         app.typeKey("5", modifierFlags: [])
-        wait(app.staticTexts["50%"], 5, "The message of the number key")
+        let slider = app.sliders.firstMatch
+        if place(of: slider) == nil { player.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap() }
+        let end = Date().addingTimeInterval(20)
+        var position = slider.exists ? slider.normalizedSliderPosition : -1
+        while abs(position - 0.5) > 0.05 && Date() < end {
+            sleep(1)
+            position = slider.exists ? slider.normalizedSliderPosition : -1
+        }
+        XCTAssertEqual(position, 0.5, accuracy: 0.05, "The number key does not go to the middle of the video.")
         shot("number-key")
 
         // The button shows only when the stream can play in a small window. The test cannot see
