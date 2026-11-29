@@ -13,7 +13,9 @@ on:
 
 jobs:
   e2e:
-    runs-on: macos-latest
+    # Xcode 27 and iOS 27. On the iOS 26 simulator, XCUITest does not send Command keys
+    # reliably, so the test of Command and a number failed there. See docs/decisions.md.
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +37,8 @@ jobs:
           TEST_RUNNER_ZS_E2E_SOURCES: ${{ secrets.ZS_E2E_SOURCES }}
         run: |
           xcodegen --quiet
-          device=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\(([0-9A-F-]{36})\)' | grep -oE '[0-9A-F-]{36}')
+          # An iPhone 18 Pro of the newest iOS. The iPhone Duo of the image shows no tab bar.
+          device=$(xcrun simctl list devices available | grep -oE 'iPhone 18 Pro \(([0-9A-F-]{36})\)' | tail -1 | grep -oE '[0-9A-F-]{36}')
           echo "Simulator: $(xcrun simctl list devices available | grep "$device")"
           xcodebuild -version
           # The names, the results, and the failure messages of the tests go to the log.
