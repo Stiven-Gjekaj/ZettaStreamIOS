@@ -48,10 +48,24 @@ final class DeviceChecks: XCTestCase {
 
     private var player: XCUIElement { app.otherElements["player"] }
 
-    /// Shows the controls of the player. A tap on the video shows them, or hides them.
-    private func showControls() {
-        if !app.buttons["Options"].exists { player.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap() }
-        wait(app.buttons["Options"], 5, "The controls of the player")
+    /// Taps a control of the player until `done` is true. The controls hide 4 seconds after they
+    /// show, and on a slow machine a query and a tap can take longer than that. So each try reads
+    /// the place of the button and taps there. When the controls are hidden, that tap goes to the
+    /// video and shows them, and the next try taps the button.
+    private func tapControl(_ button: XCUIElement, _ what: String, until done: () -> Bool) {
+        for _ in 0..<6 where !done() {
+            (place(of: button) ?? player.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))).tap()
+            sleep(1)
+        }
+        XCTAssertTrue(done(), "\(what) does not work.")
+    }
+
+    /// The middle of `element` on the screen, or nil when it is not on the screen.
+    /// A hidden control of the player has no place.
+    private func place(of element: XCUIElement) -> XCUICoordinate? {
+        let frame = element.exists ? element.frame : .null
+        guard frame.minX.isFinite, !frame.isEmpty else { return nil }
+        return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY))
     }
 
     /// Waits until the video plays: the time slider shows only with a known length.
@@ -67,15 +81,8 @@ final class DeviceChecks: XCTestCase {
         XCTFail("The video does not play.")
     }
 
-    /// The controls hide after a few seconds. On a slow machine they can hide before the tap,
-    /// so this shows them again until the Close button is there.
     private func closePlayer() {
-        let close = app.buttons["Close"]
-        for _ in 0..<3 where !close.isHittable {
-            player.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
-            _ = close.waitForExistence(timeout: 3)
-        }
-        close.tap()
+        tapControl(app.buttons["Close"], "The Close button") { !player.exists }
         XCTAssertTrue(player.waitForNonExistence(timeout: 10), "The player does not close.")
     }
 
@@ -105,9 +112,8 @@ final class DeviceChecks: XCTestCase {
         play.tap()
         waitUntilPlaying()
 
-        showControls()
-        app.buttons["Options"].tap()
-        wait(app.staticTexts["Subtitle delay"], 5, "The options")
+        let delay = app.staticTexts["Subtitle delay"]
+        tapControl(app.buttons["Options"], "The Options button") { delay.waitForExistence(timeout: 2) }
         shot("options")
         XCTAssertTrue(app.staticTexts["Subtitle size"].exists)
         app.buttons["Done"].tap()
@@ -117,11 +123,12 @@ final class DeviceChecks: XCTestCase {
         wait(app.staticTexts["50%"], 5, "The message of the number key")
         shot("number-key")
 
-        showControls()
+        // The button shows only when the stream can play in a small window. The test cannot see
+        // the small window, so it taps one time, when the controls show.
         let pip = app.buttons["Picture in Picture"]
-        // The button shows only when the stream can play in a small window.
-        if pip.exists && pip.isEnabled {
-            pip.tap()
+        if !pip.exists || place(of: pip) == nil { player.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap() }
+        if pip.exists, pip.isEnabled, let button = place(of: pip) {
+            button.tap()
             sleep(3)
             shot("picture-in-picture")
             app.activate()
