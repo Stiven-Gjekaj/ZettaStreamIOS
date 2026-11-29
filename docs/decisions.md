@@ -284,4 +284,5 @@ A choice there applies here too, if this list does not replace it.
   the same Command A in a text field gave three results: it selected the text, it typed
   nothing, and it typed a plain "a". Shortcuts with UIKit key commands and with key presses
   also did not receive Command and a number there. The keyboard test of Command and a number
-  passes on iOS 27.
+  passes on iOS 27, so the end-to-end job runs on the `xcode-27` image with an iPhone 18 Pro.
+  That image is a preview of GitHub, and it can wait longer for a machine.
