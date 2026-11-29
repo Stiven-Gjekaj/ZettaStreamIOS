@@ -272,3 +272,16 @@ A choice there applies here too, if this list does not replace it.
   memory and power that an old device does not have.
 - Settings shows the version of iOS, the memory, the cores, and the model of
   the device, so that the viewer sees why Auto chose on or off.
+
+## 2026-11-30: The end-to-end tests on a slow machine
+
+- The player keeps its controls for 4 seconds after a tap. On the CI machine, one query of a
+  UI test can take 1 to 7 seconds, so a test tapped the Options and Close buttons after they
+  hid. The test of the controls now sets `ZS_OVERLAY_SECONDS` to 30. A viewer keeps 4 seconds.
+- The test reads the time slider after the number key, because the message of the key shows
+  for 2.5 seconds only.
+- On the iOS 26 simulator of CI, XCUITest does not send Command keys reliably. In three runs,
+  the same Command A in a text field gave three results: it selected the text, it typed
+  nothing, and it typed a plain "a". Shortcuts with UIKit key commands and with key presses
+  also did not receive Command and a number there. The keyboard test of Command and a number
+  passes on iOS 27.
