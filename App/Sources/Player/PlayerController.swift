@@ -28,7 +28,10 @@ final class PlayerController: ObservableObject {
     static let seekStep = 10_000
     static let countdownLength = TimeInterval(Skip.countdownLength / 1000)
     private static let labelTime: TimeInterval = 8
-    private static let overlayTime: TimeInterval = 4
+    /// The time that the controls stay after a tap. A UI test can set a longer time in
+    /// `ZS_OVERLAY_SECONDS`, because on a slow machine a query and a tap can take 4 seconds.
+    private static let overlayTime: TimeInterval =
+        ProcessInfo.processInfo.environment["ZS_OVERLAY_SECONDS"].flatMap(TimeInterval.init) ?? 4
     private static let messageTime: TimeInterval = 2.5
     /// While the viewer goes through the choices of the subtitle look, only the last one restarts the video.
     private static let lookSettle: Duration = .milliseconds(800)

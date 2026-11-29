@@ -13,6 +13,8 @@ final class DeviceChecks: XCTestCase {
             throw XCTSkip("ZS_E2E_SOURCES is not set.")
         }
         app = XCUIApplication()
+        // The test of the controls taps several of them. The other tests keep the time of a viewer.
+        if name.contains("testThePlayerOptions") { app.launchEnvironment["ZS_OVERLAY_SECONDS"] = "30" }
         app.launch()
         let main = app.buttons["Main"].firstMatch
         if main.waitForExistence(timeout: 15) { main.tap() }
