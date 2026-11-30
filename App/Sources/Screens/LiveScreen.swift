@@ -40,10 +40,11 @@ struct LiveScreen: View {
                         let play = { app.play(.live(channels: shown, index: position)) }
                         Group {
                             if guideView {
-                                LiveGuideRow(channel: channel, guide: live.guide, from: GuideLayout.windowStart(now), now: now,
+                                LiveGuideRow(channel: channel, programmes: live.guide.programmes(channel.tvgId), from: GuideLayout.windowStart(now), now: now,
                                              favorite: favorites.contains(key), action: play)
                             } else {
-                                LiveChannelRow(channel: channel, guide: live.guide, now: now, favorite: favorites.contains(key), action: play)
+                                let (current, next) = live.guide.nowAndNext(channel.tvgId, now: now)
+                                LiveChannelRow(channel: channel, current: current, next: next, now: now, favorite: favorites.contains(key), action: play)
                             }
                         }
                         .contextMenu { favoriteButton(channel, key: key, favorite: favorites.contains(key)) }
@@ -170,15 +171,18 @@ private final class LiveIndex {
 }
 
 /// One channel: its logo, its name, and what is on now and next.
+///
+/// A row gets only its own programmes, not the full guide. SwiftUI compares the inputs of a
+/// row each time the screen changes, and a full guide holds each programme of each channel.
 private struct LiveChannelRow: View {
     let channel: Channel
-    let guide: Guide
+    let current: Programme?
+    let next: Programme?
     let now: Int64
     let favorite: Bool
     let action: () -> Void
 
     var body: some View {
-        let (current, next) = guide.nowAndNext(channel.tvgId, now: now)
         Button(action: action) {
             HStack(spacing: 16) {
                 LiveChannelLogo(channel: channel)
@@ -278,14 +282,15 @@ private struct LiveGuideHeader: View {
 /// One channel in the guide grid: its name, then its programmes on the time line. A tap on a programme plays the channel.
 private struct LiveGuideRow: View {
     let channel: Channel
-    let guide: Guide
+    /// The programmes of this channel only. See `LiveChannelRow`.
+    let programmes: [Programme]
     let from: Int64
     let now: Int64
     let favorite: Bool
     let action: () -> Void
 
     var body: some View {
-        let blocks = GuideLayout.blocks(guide.programmes(channel.tvgId), from: from)
+        let blocks = GuideLayout.blocks(programmes, from: from)
         // A channel with no guide has one block, so that it can still be played.
         let shown = blocks.isEmpty
             ? [GuideBlock(programme: Programme(channelId: channel.key, title: "No guide", start: from, stop: from + GuideLayout.span), offset: 0, width: 1)]
