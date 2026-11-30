@@ -280,6 +280,14 @@ A choice there applies here too, if this list does not replace it.
   hid. The test of the controls now sets `ZS_OVERLAY_SECONDS` to 30. A viewer keeps 4 seconds.
 - The test reads the time slider after the number key, because the message of the key shows
   for 2.5 seconds only.
+- The countdown to the next episode shows for 10 seconds. The countdown test sets
+  `ZS_COUNTDOWN_SECONDS` to 60. It presses L only up to 97 percent, because a press during the
+  countdown can go past the end, and then the next episode starts.
+- A Live TV row gets only the programmes of its channel. SwiftUI compares the inputs of each
+  row when the screen changes, and the full guide holds each programme of each channel. The
+  UI query of the channels timed out on CI after the guide loaded.
+- The job starts the simulator and waits for it before the tests, because the first test
+  failed to launch the app on a new simulator.
 - On the iOS 26 simulator of CI, XCUITest does not send Command keys reliably. In three runs,
   the same Command A in a text field gave three results: it selected the text, it typed
   nothing, and it typed a plain "a". Shortcuts with UIKit key commands and with key presses
