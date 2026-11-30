@@ -41,6 +41,10 @@ jobs:
           device=$(xcrun simctl list devices available | grep -oE 'iPhone 18 Pro \(([0-9A-F-]{36})\)' | tail -1 | grep -oE '[0-9A-F-]{36}')
           echo "Simulator: $(xcrun simctl list devices available | grep "$device")"
           xcodebuild -version
+          # The first test failed to launch the app while the new simulator still started.
+          # The simulator starts here, and the step waits until it is ready.
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b > /dev/null
           # The names, the results, and the failure messages of the tests go to the log.
           # A message can hold the text that a test typed, which is the source list, so
           # each URL becomes <url> and each line stops at 300 characters.
