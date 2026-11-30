@@ -26,7 +26,10 @@ struct TrackChoice: Identifiable, Hashable {
 @MainActor
 final class PlayerController: ObservableObject {
     static let seekStep = 10_000
-    static let countdownLength = TimeInterval(Skip.countdownLength / 1000)
+    /// A UI test can set a longer countdown in `ZS_COUNTDOWN_SECONDS`, because on a slow machine
+    /// one query can take most of the 10 seconds.
+    static let countdownLength = ProcessInfo.processInfo.environment["ZS_COUNTDOWN_SECONDS"].flatMap(TimeInterval.init)
+        ?? TimeInterval(Skip.countdownLength / 1000)
     private static let labelTime: TimeInterval = 8
     /// The time that the controls stay after a tap. A UI test can set a longer time in
     /// `ZS_OVERLAY_SECONDS`, because on a slow machine a query and a tap can take 4 seconds.

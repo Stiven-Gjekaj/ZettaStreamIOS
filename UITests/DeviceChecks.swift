@@ -15,6 +15,12 @@ final class DeviceChecks: XCTestCase {
         app = XCUIApplication()
         // The test of the controls taps several of them. The other tests keep the time of a viewer.
         if name.contains("testThePlayerOptions") { app.launchEnvironment["ZS_OVERLAY_SECONDS"] = "30" }
+        // The countdown test reads the time slider, and it must see the countdown before the next
+        // episode starts.
+        if name.contains("testTheNextEpisodeCountdown") {
+            app.launchEnvironment["ZS_OVERLAY_SECONDS"] = "30"
+            app.launchEnvironment["ZS_COUNTDOWN_SECONDS"] = "60"
+        }
         app.launch()
         let main = app.buttons["Main"].firstMatch
         if main.waitForExistence(timeout: 15) { main.tap() }
@@ -167,15 +173,20 @@ final class DeviceChecks: XCTestCase {
         play.tap()
         waitUntilPlaying()
 
-        // 9 goes to 90 percent. Then L goes 10 seconds on at each press, up to the countdown.
-        // The keys give the same seeks as the viewer, and a torrent loads each part.
+        // 9 goes to 90 percent. Then L goes 10 seconds on at each press, up to 97 percent. The
+        // video then plays to the countdown. A press after the countdown can go past the end, and
+        // then the next episode starts. The keys give the same seeks as the viewer, and a torrent
+        // loads each part.
         app.typeKey("9", modifierFlags: [])
         let countdown = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Next episode in'")).firstMatch
+        let slider = app.sliders.firstMatch
         for _ in 0..<60 where !countdown.exists {
+            if place(of: slider) == nil { player.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap() }
+            guard slider.exists, slider.normalizedSliderPosition < 0.97 else { break }
             app.typeKey("l", modifierFlags: [])
             sleep(2)
         }
-        wait(countdown, 60, "The countdown to the next episode")
+        wait(countdown, 180, "The countdown to the next episode")
         shot("countdown")
         app.buttons["Cancel"].tap()
         XCTAssertTrue(countdown.waitForNonExistence(timeout: 5))
