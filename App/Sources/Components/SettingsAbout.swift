@@ -39,7 +39,7 @@ struct SettingsAboutView: View {
                     }
 
                     SettingsSection(title: "Licenses")
-                    paragraph("The code is under the MIT License. Karla, the font of the app, is under the SIL Open Font License, Version 1.1.")
+                    paragraph("The code is under the CC BY-NC 4.0 licence. Karla, the font of the app, is under the SIL Open Font License, Version 1.1.")
                     Button(showFontLicense ? "Hide the font license" : "Show the font license") {
                         showFontLicense.toggle()
                     }
@@ -88,7 +88,7 @@ struct SettingsAboutView: View {
     /// The terms of the project, from TERMS.md of the Android app, for an app on an iPhone or an iPad.
     static let terms: [SettingsTerm] = [
         SettingsTerm("1. Licence",
-         "The Software is licensed under the MIT Licence. That licence is the authoritative statement of your rights "
+         "The Software is licensed under the CC BY-NC 4.0 licence. That licence is the authoritative statement of your rights "
              + "to use, copy, change, and distribute the Software. If anything here disagrees with the licence, the licence governs."),
         SettingsTerm("2. No warranty",
          "The Software is given \"as is\", with no warranty of any kind, express or implied. This includes the warranties "
