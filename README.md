@@ -18,7 +18,7 @@ _Plays your Stremio addons and IPTV playlists_
 
 <p align="center">
   <a href="https://github.com/Stiven-Gjekaj/ZettaStreamIOS/actions/workflows/ci.yml"><img src="https://github.com/Stiven-Gjekaj/ZettaStreamIOS/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
-  <img src="https://img.shields.io/badge/license-MIT-black?style=flat-square" alt="MIT License"/>
+  <img src="https://img.shields.io/badge/license-CC_BY--NC_4.0-black?style=flat-square" alt="CC BY-NC 4.0 License"/>
 </p>
 
 </div>
@@ -188,6 +188,6 @@ owners.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Karla is under the SIL Open Font License, in
+CC BY-NC 4.0. You can fork, change, and share it with credit, but not for a commercial purpose. See [LICENSE](LICENSE). Karla is under the SIL Open Font License, in
 [licenses/](licenses/Karla-OFL.txt). VLCKit is under the LGPL 2.1, and
 anacrolix/torrent is under the MPL 2.0.
