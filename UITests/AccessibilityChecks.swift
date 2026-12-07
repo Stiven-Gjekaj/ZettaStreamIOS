@@ -23,7 +23,7 @@ final class AccessibilityChecks: XCTestCase {
         // The tab bar and the system parts are not the code of the app.
         let bar = app.tabBars.firstMatch.frame
         let name = tab
-        try app.performAccessibilityAudit { issue in
+        let handler: @Sendable (XCUIAccessibilityAuditIssue) -> Bool = { issue in
             let element = issue.element
             // Text under the tab bar fails the contrast check, because the bar is not opaque.
             if let frame = element?.frame, bar.intersects(frame) { return true }
@@ -35,6 +35,14 @@ final class AccessibilityChecks: XCTestCase {
             print("AUDIT \(isNote ? "note" : "fault") \(name): \(issue.compactDescription) on \(element?.debugDescription.prefix(160) ?? "no element")")
             return isNote
         }
+        // On a slow CI machine, the audit can stop with "Audit failed to complete in time".
+        // Then it runs one more time. Each issue still fails the test as before.
+        do {
+            try app.performAccessibilityAudit(handler)
+        } catch let error as NSError where isAuditTimeout(error) {
+            print("AUDIT \(name): the audit did not complete in time, so it runs again")
+            try app.performAccessibilityAudit(handler)
+        }
     }
 
     func testHome() throws {
@@ -45,4 +53,18 @@ final class AccessibilityChecks: XCTestCase {
     func testLibrary() throws { try audit("Library") }
     func testLiveTv() throws { try audit("Live TV", wait: app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'channel:'")).firstMatch) }
     func testSettings() throws { try audit("Settings") }
+}
+
+/// True for the error of an audit that did not complete in time.
+func isAuditTimeout(_ error: NSError) -> Bool {
+    error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56
+}
+
+/// Checks the choice of the error that runs the audit again. It does not start the app.
+final class AuditTimeoutTests: XCTestCase {
+    func testOnlyTheTimeoutOfTheAuditRunsItAgain() {
+        XCTAssertTrue(isAuditTimeout(NSError(domain: "com.apple.xcode.xctest.accessibilityAudit", code: -56)))
+        XCTAssertFalse(isAuditTimeout(NSError(domain: "com.apple.xcode.xctest.accessibilityAudit", code: -1)))
+        XCTAssertFalse(isAuditTimeout(NSError(domain: NSCocoaErrorDomain, code: -56)))
+    }
 }
