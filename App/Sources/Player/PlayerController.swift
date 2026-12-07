@@ -36,6 +36,9 @@ final class PlayerController: ObservableObject {
     private static let overlayTime: TimeInterval =
         ProcessInfo.processInfo.environment["ZS_OVERLAY_SECONDS"].flatMap(TimeInterval.init) ?? 4
     private static let messageTime: TimeInterval = 2.5
+    /// A UI test can set the path of a local video in `ZS_TEST_VIDEO`. The player then plays it in
+    /// place of each stream of a title, so that the test needs no torrent and no video from the network.
+    private static let testVideo = ProcessInfo.processInfo.environment["ZS_TEST_VIDEO"].map { URL(fileURLWithPath: $0) }
     /// While the viewer goes through the choices of the subtitle look, only the last one restarts the video.
     private static let lookSettle: Duration = .milliseconds(800)
     /// The time between two saves of the progress while the video plays.
@@ -224,6 +227,7 @@ final class PlayerController: ObservableObject {
         if let video {
             let saved = app.container.library.progress(video.videoId)
             let startAt = saved.map { $0.isFinished ? 0 : $0.position } ?? 0
+            if let testVideo = Self.testVideo { return open(testVideo, headers: [:], startAt: startAt) }
             guard let torrent = video.torrent else {
                 guard let url = URL(string: video.url) else { return badLink() }
                 return open(url, headers: video.headers, startAt: startAt)

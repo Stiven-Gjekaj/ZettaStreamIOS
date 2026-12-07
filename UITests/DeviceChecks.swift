@@ -16,10 +16,14 @@ final class DeviceChecks: XCTestCase {
         // The test of the controls taps several of them. The other tests keep the time of a viewer.
         if name.contains("testThePlayerOptions") { app.launchEnvironment["ZS_OVERLAY_SECONDS"] = "30" }
         // The countdown test reads the time slider, and it must see the countdown before the next
-        // episode starts.
+        // episode starts. It plays a local video in place of the stream, because a torrent from the
+        // network did not play reliably on CI. The video is 40 minutes long, as an episode is. In a
+        // short video, the steps of 10 seconds go past 97 percent to the end.
         if name.contains("testTheNextEpisodeCountdown") {
             app.launchEnvironment["ZS_OVERLAY_SECONDS"] = "30"
             app.launchEnvironment["ZS_COUNTDOWN_SECONDS"] = "60"
+            let video = try XCTUnwrap(Bundle(for: Self.self).path(forResource: "countdown-test", ofType: "mp4"), "The test video is not in the test bundle.")
+            app.launchEnvironment["ZS_TEST_VIDEO"] = video
         }
         app.launch()
         let main = app.buttons["Main"].firstMatch
@@ -173,10 +177,11 @@ final class DeviceChecks: XCTestCase {
         play.tap()
         waitUntilPlaying()
 
+        // The search, the episode, and its streams come from the add-ons of the sources. The video
+        // that plays is the local test video, so the test does not need a torrent.
         // 9 goes to 90 percent. Then L goes 10 seconds on at each press, up to 97 percent. The
         // video then plays to the countdown. A press after the countdown can go past the end, and
-        // then the next episode starts. The keys give the same seeks as the viewer, and a torrent
-        // loads each part.
+        // then the next episode starts. The keys give the same seeks as the viewer.
         app.typeKey("9", modifierFlags: [])
         let countdown = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Next episode in'")).firstMatch
         let slider = app.sliders.firstMatch
