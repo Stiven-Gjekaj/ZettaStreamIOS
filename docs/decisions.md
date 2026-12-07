@@ -294,3 +294,15 @@ A choice there applies here too, if this list does not replace it.
   also did not receive Command and a number there. The keyboard test of Command and a number
   passes on iOS 27, so the end-to-end job runs on the `xcode-27` image with an iPhone 18 Pro.
   That image is a preview of GitHub, and it can wait longer for a machine.
+
+## 2026-12-08: The countdown test and the audit on CI
+
+- The countdown test plays a local video of 40 minutes, `UITests/Media/countdown-test.mp4`,
+  in place of the stream. The test sets its path in `ZS_TEST_VIDEO`. The search, the episodes,
+  and the list of streams still come from the add-ons of `ZS_E2E_SOURCES`.
+- Reason: on CI, the real torrent did not play in 180 seconds, or the countdown did not show
+  after 564 seconds. The test checks the countdown, not the torrent engine.
+- The video is as long as an episode. In a short video, the steps of 10 seconds of L go past
+  97 percent to the end, and then the next episode starts.
+- The accessibility audit runs one more time when it stops with error -56, "Audit failed to
+  complete in time". Locally, the same audit of Home takes 3.3 seconds.
