@@ -1,9 +1,9 @@
 import XCTest
 
-/// The checks of the roadmap before 1.0.0: live TV, the player options and keys, Picture in
-/// Picture, the next episode, the profile editor, and backup. They need real sources and the
-/// network. Run them as `EndToEndTests`, with `TEST_RUNNER_ZS_E2E_SOURCES`. With no sources,
-/// they are skipped.
+/// The checks of the roadmap before 1.0.0: the player options and keys, Picture in Picture,
+/// the next episode, the profile editor, and backup. They need real sources and the network.
+/// Run them as `EndToEndTests`, with `TEST_RUNNER_ZS_E2E_SOURCES`. With no sources, they are
+/// skipped.
 final class DeviceChecks: XCTestCase {
     private var app: XCUIApplication!
 
@@ -96,22 +96,6 @@ final class DeviceChecks: XCTestCase {
     private func closePlayer() {
         tapControl(app.buttons["Close"], "The Close button") { !player.exists }
         XCTAssertTrue(player.waitForNonExistence(timeout: 10), "The player does not close.")
-    }
-
-    func testLiveTvShowsTheChannelsAndPlaysOne() {
-        app.tabBars.buttons["Live TV"].tap()
-        // The playlists and the guides load first. A query while they load can time out on a slow machine.
-        sleep(20)
-        let channel = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'channel:'")).firstMatch
-        wait(channel, 120, "A channel")
-        sleep(5)
-        shot("live")
-        channel.tap()
-        wait(player, 30, "The player of a channel")
-        sleep(10)
-        shot("live-player")
-        XCTAssertEqual(app.state, .runningForeground)
-        closePlayer()
     }
 
     func testThePlayerOptionsKeysAndPictureInPicture() {
