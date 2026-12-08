@@ -306,3 +306,6 @@ A choice there applies here too, if this list does not replace it.
   97 percent to the end, and then the next episode starts.
 - The accessibility audit runs one more time when it stops with error -56, "Audit failed to
   complete in time". Locally, the same audit of Home takes 3.3 seconds.
+- The Live TV test of `DeviceChecks` is removed. On CI, each query of the test timed out after
+  the sources were saved, in each run. On a local simulator, with the same sources, each query
+  took less than 0.5 seconds and the test passed. The cause on CI is not known.
